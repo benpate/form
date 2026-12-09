@@ -239,7 +239,7 @@ func TestReplaceNewLookup_BlankName(t *testing.T) {
 	test := func(provider LookupProvider, posted string) {
 		t.Helper()
 		value, updated, err := element.replaceNewLookup(provider, posted)
-		require.True(t, derp.IsValidationError(err), "provider %T, posted %q: %v", provider, posted, err)
+		require.True(t, derp.IsValidation(err), "provider %T, posted %q: %v", provider, posted, err)
 		require.False(t, updated, "provider %T, posted %q", provider, posted)
 		require.Equal(t, posted, value, "provider %T, posted %q", provider, posted)
 	}
@@ -299,7 +299,7 @@ func TestSetURLValues_BlankNewValue(t *testing.T) {
 	values := url.Values{"name": {"Sam"}, "circle": {NewItemIdentifier + " "}}
 
 	err := form.SetURLValues(&object, values, mockProvider{group: group})
-	require.True(t, derp.IsValidationError(err), "a blank name must fail the save as invalid input: %v", err)
+	require.True(t, derp.IsValidation(err), "a blank name must fail the save as invalid input: %v", err)
 	require.Empty(t, group.added)
 	require.Equal(t, "stored", object.GetString("circle"))
 }
