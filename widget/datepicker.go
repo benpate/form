@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"strings"
 	"time"
 
 	"github.com/benpate/form"
@@ -39,11 +40,25 @@ func (widget DatePicker) Edit(f *form.Form, e *form.Element, _ form.LookupProvid
 		tag.Attr("autofocus", "true")
 	}
 
-	if defaultValue := e.Options.GetString("default", value); defaultValue != "" {
+	// Mark the field required from its schema or its options, as the text widget does
+	schemaElement := e.GetSchema(&f.Schema)
+	scripts := make([]string, 0, 2)
 
-		if defaultValue == "now" {
-			tag.Script(`on load if my value is "" then make a Date set my valueAsDate to it`)
-		}
+	if isRequired(e, schemaElement, value) {
+		tag.Attr("required", "true")
+	}
+
+	if requiredIf := requiredIfCondition(e, schemaElement, value); requiredIf != "" {
+		scripts = append(scripts, "install requiredIf(condition:'"+requiredIf+"')")
+	}
+
+	// Fill an empty field with today's date when asked
+	if e.Options.GetString("default", value) == "now" {
+		scripts = append(scripts, `on load if my value is "" then make a Date set my valueAsDate to it`)
+	}
+
+	if len(scripts) > 0 {
+		tag.Script(strings.Join(scripts, " "))
 	}
 
 	b.CloseAll()

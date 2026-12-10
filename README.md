@@ -83,10 +83,24 @@ This is a custom Hyperscript widget that displays an enhanced color picker input
 This widget does not take any optional arguments.
 
 ### type: "date"
-This renders an [HTML5 date element](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/HTML5_input_types#date "date"), converting number and string values into a date.  This is the preferred method for adding/editing dates using this library
+This renders an [HTML5 date element](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/HTML5_input_types#date "date"), converting number and string values into a date.  This is the preferred method for adding/editing dates using this library, with the following additional options:
 
-### type: datetime"
-This renders an [HTML5 datetime-local element](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/HTML5_input_types#datetime-local "datetime-local"), converting number and string values into datetimes.  This is the preferred method for adding/editing date-times using this library.
+|             |                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| default     | `now` fills an empty field with the current date when the page loads                                        |
+| focus       | [HTML5 autofocus attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autofocus) |
+| required    | [HTML5 required attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required), also set by the schema's `required` |
+| required-if | a condition that makes the field required, also read from the schema's `required-if`                        |
+
+### type: "datetime"
+This renders an [HTML5 datetime-local element](https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/HTML5_input_types#datetime-local "datetime-local"), converting number and string values into datetimes.  This is the preferred method for adding/editing date-times using this library, with the following additional options:
+
+|             |                                                                                                              |
+| ----------- | ------------------------------------------------------------------------------------------------------------ |
+| default     | `now` fills an empty field with the current date and time when the page loads                                        |
+| focus       | [HTML5 autofocus attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autofocus) |
+| required    | [HTML5 required attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required), also set by the schema's `required` |
+| required-if | a condition that makes the field required, also read from the schema's `required-if`                        |
 
 ### type: "heading"
 This renders an HTML5 [H2 section heading](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/Heading_Elements).  The element `Label` is used as the heading.  If an element `Description` is provided, then it is displayed beneath the `H2` in a standard `div` element.

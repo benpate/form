@@ -24,7 +24,7 @@ Widgets are looked up by name from a package-level map in `form` (`form.Use(name
 
 ## Shared helpers
 
-`utils.go` holds the small internals every widget reuses: `iif` (ternary), `isRequired` (schema-or-option required check), and `getElementID` (derives a DOM id from `ID`/`Type`/`Path`, dot-to-dash). `utils_icons.go` holds icon helpers. Prefer these over re-deriving the same logic in a new widget.
+`utils.go` holds the small internals every widget reuses: `iif` (ternary), `isRequired` (schema-or-option required check), `requiredIfCondition` (the same for `required-if`), and `getElementID` (derives a DOM id from `ID`/`Type`/`Path`, dot-to-dash). `utils_icons.go` holds icon helpers. Prefer these over re-deriving the same logic in a new widget.
 
 ## Known smell
 

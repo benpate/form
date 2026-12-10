@@ -36,6 +36,23 @@ func isRequired(element *form.Element, schemaElement schema.Element, value any) 
 	return false
 }
 
+// requiredIfCondition returns the "required-if" condition for this field, from its
+// String schema when it has one, and from the form element's options otherwise.
+func requiredIfCondition(element *form.Element, schemaElement schema.Element, value any) string {
+
+	if stringElement, isString := schemaElement.(schema.String); isString {
+		if stringElement.RequiredIf != "" {
+			return stringElement.RequiredIf
+		}
+	}
+
+	if element == nil {
+		return ""
+	}
+
+	return element.Options.GetString("required-if", value)
+}
+
 // getElementID returns a DOM-safe ID for this element, generating one from its
 // type and path when the element does not name one.
 func getElementID(element *form.Element) string {
