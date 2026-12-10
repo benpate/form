@@ -178,23 +178,23 @@ func (widget Place) SetURLValue(form *form.Form, element *form.Element, object a
 	formatted := values.Get(formattedPath)
 
 	if err := form.Schema.Set(object, formattedPath, formatted); err != nil {
-		return derp.Wrap(err, location, "Unable to set formatted", formattedPath, formatted)
+		return derp.Wrap(err, location, "Unable to set formatted", formattedPath)
 	}
 
 	// Set Longitude
 	longitudePath := element.Path + ".longitude"
-	longitude := values.Get(longitudePath)
+	longitude := placeCoordinate(values.Get(longitudePath))
 
 	if err := form.Schema.Set(object, longitudePath, longitude); err != nil {
-		return derp.Wrap(err, location, "Unable to set longitude", longitudePath, longitude)
+		return derp.Wrap(err, location, "Unable to set longitude", longitudePath)
 	}
 
 	// Set Latitude
 	latitudePath := element.Path + ".latitude"
-	latitude := values.Get(latitudePath)
+	latitude := placeCoordinate(values.Get(latitudePath))
 
 	if err := form.Schema.Set(object, latitudePath, latitude); err != nil {
-		return derp.Wrap(err, location, "Unable to set latitude", latitudePath, latitude)
+		return derp.Wrap(err, location, "Unable to set latitude", latitudePath)
 	}
 
 	// Success!
@@ -242,4 +242,15 @@ func (widget Place) getString(element *form.Element, schema *schema.Schema, subP
 	}
 
 	return ""
+}
+
+// placeCoordinate returns a posted coordinate, or "0" when it is blank.  The search box blanks
+// both coordinates while a visitor types, and an empty Place renders its coordinates as "0".
+func placeCoordinate(value string) string {
+
+	if value == "" {
+		return "0"
+	}
+
+	return value
 }
