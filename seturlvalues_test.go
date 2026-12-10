@@ -144,12 +144,13 @@ func TestSetURLValues_ArrayPath_RejectsInvalidEnum(t *testing.T) {
 
 	form := New(arrayTestSchema(), Element{Type: "test", Path: "channels"})
 
-	// Values outside the Enum fail schema validation; SetURLValues logs and
-	// continues (schema-filtered data never reaches the object).
+	// Values outside the Enum fail schema validation, which is reported and never reaches the object
 	object := arrayTestObject{Channels: sliceof.String{"ALPHA"}}
 	values := url.Values{"channels": []string{"BOGUS"}}
 
-	require.NoError(t, form.SetURLValues(&object, values, nil))
+	err := form.SetURLValues(&object, values, nil)
+	require.True(t, derp.IsValidation(err), "%v", err)
+	require.Equal(t, "channels: Must be one of the specified values", derp.RootMessage(err))
 	require.Equal(t, sliceof.String{"ALPHA"}, object.Channels)
 }
 
@@ -584,7 +585,7 @@ func TestSetURLValues_SharedForm(t *testing.T) {
 	require.Equal(t, newForm(), form, "saving must never write to the shared form")
 }
 
-// TestSetURLValues_URLValueSetter writes through a widget's own setter, and carries on past one that fails.
+// TestSetURLValues_URLValueSetter writes through a widget's own setter, and stops at one that fails.
 func TestSetURLValues_URLValueSetter(t *testing.T) {
 
 	Use("test-setter", testSetterWidget{})
@@ -601,9 +602,16 @@ func TestSetURLValues_URLValueSetter(t *testing.T) {
 
 	object := mapof.Any{"first": "stored", "second": "stored"}
 	values := url.Values{"first": {"fail"}, "second": {"posted"}}
-	require.NoError(t, form.SetURLValues(&object, values, nil), "a setter's error is logged, not returned")
+	err := form.SetURLValues(&object, values, nil)
+	require.True(t, derp.IsValidation(err), "a setter's error is returned: %v", err)
+	require.Equal(t, "first: Refused by the test widget", derp.RootMessage(err))
 	require.Equal(t, "stored", object.GetString("first"))
-	require.Equal(t, "set by widget: posted", object.GetString("second"))
+	require.Equal(t, "stored", object.GetString("second"), "nothing after the refused field is applied")
+
+	// With no failure, the widget's setter writes every field
+	require.NoError(t, form.SetURLValues(&object, url.Values{"first": {"one"}, "second": {"two"}}, nil))
+	require.Equal(t, "set by widget: one", object.GetString("first"))
+	require.Equal(t, "set by widget: two", object.GetString("second"))
 }
 
 // TestSetURLValues_UnknownWidget fails the save when a field names a widget that is not registered.

@@ -9,7 +9,6 @@ import (
 	"github.com/benpate/rosetta/convert"
 	"github.com/benpate/rosetta/schema"
 	"github.com/benpate/rosetta/sliceof"
-	"github.com/rs/zerolog/log"
 )
 
 // Form defines all of the data for this JSON form.  This can be marshalled/unmarshalled
@@ -73,8 +72,8 @@ func (form *Form) BuildViewer(value any, lookupProvider LookupProvider, builder 
  * Data Update Methods
  ********************************/
 
-// SetURLValues applies all of the data from the value map into the target object.
-// It writes only the fields that the Editor would draw, so build both with the same Form options.
+// SetURLValues applies all of the data from the value map into the target object.  It writes only the
+// fields that the Editor would draw, and returns a validation error naming the first field it cannot set.
 func (form *Form) SetURLValues(object any, values url.Values, lookupProvider LookupProvider) error {
 
 	const location = "form.Form.SetURLValues"
@@ -172,8 +171,8 @@ func (form *Form) isShownByOptions(element *Element, object any) bool {
 	return true
 }
 
-// setElementValue writes one element's posted value into the object, through its widget
-// when the widget is a URLValueSetter, and through the schema otherwise.
+// setElementValue writes one element's posted value into the object, through its widget when the
+// widget is a URLValueSetter, and through the schema otherwise.  A refused value is a validation error.
 func (form *Form) setElementValue(element *Element, object any, values url.Values, lookupProvider LookupProvider) error {
 
 	const location = "form.Form.setElementValue"
@@ -206,17 +205,19 @@ func (form *Form) setElementValue(element *Element, object any, values url.Value
 	if setter, isSetter := widget.(URLValueSetter); isSetter {
 
 		if err := setter.SetURLValue(form, element, object, values); err != nil {
-			log.Debug().Err(err).Str("path", element.Path).Msg("Unable to set form value")
+			return invalidValue(element, err)
 		}
 
 		return nil
 	}
 
-	// Update the original object with the new value. A rejected value is logged
-	// rather than returned, so that one bad field does not abandon the rest of
-	// the form; the schema has already filtered out anything it does not allow.
+	// Update the original object with the new value
 	if err := form.Schema.Set(object, element.Path, form.schemaSafeValue(element.Path, values)); err != nil {
-		log.Debug().Err(err).Str("path", element.Path).Msg("Unable to set value")
+
+		// RULE: Report only a field the schema defines and the request sent (see AGENTS.md)
+		if form.isReportable(element.Path, values) {
+			return invalidValue(element, err)
+		}
 	}
 
 	// Success
@@ -239,6 +240,74 @@ func (form *Form) schemaSafeValue(path string, values url.Values) any {
 	}
 
 	return values[path]
+}
+
+// invalidValue returns a validation error for a value this element could not set, naming the
+// field by its label.  It never repeats the posted value, and keeps the cause as a detail.
+func invalidValue(element *Element, err error) error {
+
+	const location = "form.invalidValue"
+
+	label := element.Label
+
+	if label == "" {
+		label = element.Path
+	}
+
+	// RULE: Only a validation error is written for people; anything else gets a generic reason
+	if !derp.IsValidation(err) {
+		return derp.Validation(label+": Value is not valid", location, element.Path, derp.RootMessage(err))
+	}
+
+	// rosetta prefixes its own message with the path, which the label replaces
+	reason := strings.TrimPrefix(derp.RootMessage(err), element.Path+": ")
+	return derp.Validation(label+": "+reason, location, element.Path)
+}
+
+// isReportable returns TRUE if a refused value at this path is reported: the schema defines the path,
+// and the request sent it.  An Array path always counts, because a browser sends nothing when none is checked.
+func (form *Form) isReportable(path string, values url.Values) bool {
+
+	// RULE: A field the schema does not define is read by a later step, such as a password
+	element, ok := form.Schema.GetElement(path)
+
+	if !ok {
+		return false
+	}
+
+	// RULE: An Array with nothing checked sends no key at all
+	if _, isArray := element.(schema.Array); isArray {
+		return true
+	}
+
+	// RULE: Browsers leave out unchecked and disabled inputs, which are not errors
+	if !values.Has(path) {
+		return false
+	}
+
+	// RULE: A blank number field that is not required keeps the stored number
+	if isBlankNumber(element, values.Get(path)) {
+		return false
+	}
+
+	return true
+}
+
+// isBlankNumber returns TRUE if the value is empty and the element is an Integer or Number that is not required.
+func isBlankNumber(element schema.Element, value string) bool {
+
+	if value != "" {
+		return false
+	}
+
+	switch typed := element.(type) {
+	case schema.Integer:
+		return !typed.Required
+	case schema.Number:
+		return !typed.Required
+	}
+
+	return false
 }
 
 // Encoding returns the "enctype" attribute for the form.
