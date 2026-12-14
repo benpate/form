@@ -38,16 +38,15 @@ func (widget Text) Edit(f *form.Form, e *form.Element, provider form.LookupProvi
 
 	scripts := make([]string, 0)
 
-	// The validator URL is usually an option template naming the object being edited
-	validator, err := e.Options.Evaluate("validator", value)
+	validator, err := validatorScript(e, value)
 
 	if err != nil {
-		return derp.Wrap(err, location, "Unable to render validator URL")
+		return derp.Wrap(err, location, "Rendering validator")
 	}
 
 	if validator != "" {
 		b.Div().Class("badge-container").EndBracket()
-		scripts = append(scripts, `install validator(url:'`+validator+`')`)
+		scripts = append(scripts, validator)
 	}
 
 	// Start building a new tag

@@ -143,6 +143,8 @@ This renders a [HTML5 password](https://developer.mozilla.org/en-US/docs/Web/HTM
 | placeholder  | [HTML5 placeholder attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/placeholder)    |
 | required     | [HTML5 required attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/required)          |
 | style        | [HTML5 style attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/style)         |
+| validator    | Remote validator URL, as on the `text` widget                                                                        |
+| validator-method | HTTP method for the validator, as on the `text` widget                                                           |
 
 ### type: "radio"
 Documentation TBD
@@ -169,6 +171,7 @@ If the form element type is `Text` then an HTML5 text input will be displayed.  
 | spellcheck  | [HTML5 spellcheck attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/spellcheck)                           |
 | style       | [HTML5 style attribute](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/style)                                     |
 | validator   | Remote validator URL for validating this widget from the server                                                                                  |
+| validator-method | HTTP method for the validator. Without it, the value is sent in the query string of a GET; with one (such as `query`), it is sent in the request body |
 
 Additional options are available depending on the data type used in the schema element connected to this widget.
 
