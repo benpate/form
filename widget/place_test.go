@@ -83,3 +83,120 @@ func TestPlace_SetURLValue_Refused(t *testing.T) {
 		}
 	}
 }
+
+// placeSearchBox renders a Place element over the given "location" schema, and returns the editor HTML
+func placeSearchBox(t *testing.T, location schema.Element, options mapof.Any) string {
+
+	t.Helper()
+	UseAll()
+
+	s := schema.New(schema.Object{
+		Properties: schema.ElementMap{
+			"label":    schema.String{},
+			"location": location,
+		},
+	})
+
+	element := form.Element{Type: "place", Path: "location", ID: "loc", Options: mapof.NewTemplate()}
+
+	for key, value := range options {
+		element.Options[key] = value
+	}
+
+	f := form.New(s, element)
+	result, err := f.Editor(mapof.Any{}, nil)
+	require.NoError(t, err)
+	return result
+}
+
+// placeObject returns a "location" Object schema with the given required rules
+func placeObject(required bool, requiredIf string) schema.Object {
+	return schema.Object{
+		Required:   required,
+		RequiredIf: requiredIf,
+		Properties: schema.ElementMap{
+			"name":      schema.String{},
+			"formatted": schema.String{},
+			"latitude":  schema.Number{},
+			"longitude": schema.Number{},
+		},
+	}
+}
+
+func TestPlace_Required_ObjectSchema(t *testing.T) {
+	result := placeSearchBox(t, placeObject(true, ""), nil)
+	require.Contains(t, result, `class="PlaceSelectSearch"`)
+	require.Contains(t, result, `required="true"`)
+}
+
+func TestPlace_Required_ObjectSchemaOptional(t *testing.T) {
+	result := placeSearchBox(t, placeObject(false, ""), nil)
+	require.Contains(t, result, `class="PlaceSelectSearch"`)
+	require.NotContains(t, result, `required`)
+}
+
+func TestPlace_Required_ObjectSchemaOption(t *testing.T) {
+	result := placeSearchBox(t, placeObject(false, ""), mapof.Any{"required": true})
+	require.Contains(t, result, `required="true"`)
+}
+
+func TestPlace_Required_ObjectSchemaOptionFalse(t *testing.T) {
+	result := placeSearchBox(t, placeObject(false, ""), mapof.Any{"required": false})
+	require.NotContains(t, result, `required`)
+}
+
+func TestPlace_Required_ObjectSchemaRequiredIf(t *testing.T) {
+	result := placeSearchBox(t, placeObject(false, "label is not empty"), nil)
+	require.Contains(t, result, `install requiredIf(condition:&#39;label is not empty&#39;)`)
+	require.NotContains(t, result, `required="true"`)
+}
+
+func TestPlace_Required_ObjectSchemaRequiredIfOption(t *testing.T) {
+	result := placeSearchBox(t, placeObject(false, ""), mapof.Any{"required-if": "label is not empty"})
+	require.Contains(t, result, `install requiredIf(condition:&#39;label is not empty&#39;)`)
+}
+
+func TestPlace_Required_SchemaRequiredIfWinsOverOption(t *testing.T) {
+	result := placeSearchBox(t, placeObject(false, "label is empty"), mapof.Any{"required-if": "label is not empty"})
+	require.Contains(t, result, `install requiredIf(condition:&#39;label is empty&#39;)`)
+	require.NotContains(t, result, `label is not empty`)
+}
+
+func TestPlace_Required_StringSchema(t *testing.T) {
+	result := placeSearchBox(t, schema.String{Required: true}, nil)
+	require.Contains(t, result, `required="true"`)
+}
+
+func TestPlace_Required_StringSchemaRequiredIf(t *testing.T) {
+	result := placeSearchBox(t, schema.String{RequiredIf: "label is not empty"}, nil)
+	require.Contains(t, result, `install requiredIf(condition:&#39;label is not empty&#39;)`)
+}
+
+func TestPlace_Required_OtherSchemaOption(t *testing.T) {
+	result := placeSearchBox(t, schema.Any{}, mapof.Any{"required": true})
+	require.Contains(t, result, `required="true"`)
+}
+
+func TestPlace_Required_OtherSchemaOptional(t *testing.T) {
+	result := placeSearchBox(t, schema.Any{Required: true}, nil)
+	require.NotContains(t, result, `required`)
+}
+
+func TestPlaceRequirement(t *testing.T) {
+
+	test := func(element schema.Element, wantRequired bool, wantRequiredIf string) {
+		t.Helper()
+		required, requiredIf := placeRequirement(element)
+		require.Equal(t, wantRequired, required, "required for %#v", element)
+		require.Equal(t, wantRequiredIf, requiredIf, "required-if for %#v", element)
+	}
+
+	test(nil, false, "")
+	test(schema.Object{}, false, "")
+	test(schema.Object{Required: true}, true, "")
+	test(schema.Object{RequiredIf: "a is b"}, false, "a is b")
+	test(schema.String{}, false, "")
+	test(schema.String{Required: true, RequiredIf: "a is b"}, true, "a is b")
+	test(schema.Number{Required: true}, false, "")
+	test(schema.Any{Required: true}, false, "")
+}

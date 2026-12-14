@@ -114,22 +114,19 @@ func (widget Place) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, v
 		tag.Attr("placeholder", placeholder)
 	}
 
-	// Add attributes that depend on what KIND of input we have.
-	switch schemaElement := e.GetSchema(&f.Schema); s := schemaElement.(type) {
+	// Require a place when the schema or the element's options say so
+	required, requiredIf := placeRequirement(e.GetSchema(&f.Schema))
 
-	case schema.String:
-		if s.Required || e.Options.GetBool("required", value) {
-			tag.Attr("required", "true")
-		}
+	if required || e.Options.GetBool("required", value) {
+		tag.Attr("required", "true")
+	}
 
-		if s.RequiredIf != "" {
-			scripts = append(scripts, "install requiredIf(condition:'"+s.RequiredIf+"')")
-		} else if requiredIf := e.Options.GetString("required-if", value); requiredIf != "" {
-			scripts = append(scripts, "install requiredIf(condition:'"+requiredIf+"')")
-		}
+	if requiredIf == "" {
+		requiredIf = e.Options.GetString("required-if", value)
+	}
 
-	default:
-		tag.Type("text")
+	if requiredIf != "" {
+		scripts = append(scripts, "install requiredIf(condition:'"+requiredIf+"')")
 	}
 
 	endpoint := e.Options.GetString("endpoint", value)
@@ -230,6 +227,23 @@ func (widget Place) Encoding(_ *form.Element) string {
 /***********************************
  * Helper Methods
  ***********************************/
+
+// placeRequirement returns the "required" and "required-if" rules of a Place's schema,
+// which is an Object (name, address, and coordinates) or a String
+func placeRequirement(element schema.Element) (bool, string) {
+
+	switch s := element.(type) {
+
+	case schema.Object:
+		return s.Required, s.RequiredIf
+
+	case schema.String:
+		return s.Required, s.RequiredIf
+	}
+
+	// Any other schema carries no rule of its own
+	return false, ""
+}
 
 // getString returns one sub-property of this element's value ("name", "latitude",
 // or "longitude") as a string, or an empty string when the path cannot be read.
