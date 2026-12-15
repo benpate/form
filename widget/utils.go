@@ -36,6 +36,73 @@ func isRequired(element *form.Element, schemaElement schema.Element, value any) 
 	return false
 }
 
+// valueOrDefault returns the element's value as a string, or the schema's declared
+// default when the object has no value for this path.
+func valueOrDefault(f *form.Form, e *form.Element, value any) string {
+
+	if isAbsent(f, e, value) {
+		return declaredDefault(e.GetSchema(&f.Schema))
+	}
+
+	return e.GetString(value, &f.Schema)
+}
+
+// valuesOrDefault returns the element's values, or the schema's declared default
+// when the object has no value for this path.
+func valuesOrDefault(f *form.Form, e *form.Element, value any) []string {
+
+	if !isAbsent(f, e, value) {
+		return e.GetSliceOfString(value, &f.Schema)
+	}
+
+	// RULE: A select posts the option it shows, so a missing value shows the schema's
+	// default, or the first save writes whichever option happens to be first.
+	if fallback := declaredDefault(e.GetSchema(&f.Schema)); fallback != "" {
+		return []string{fallback}
+	}
+
+	return nil
+}
+
+// isAbsent returns TRUE when the object holds no value at all for this element's path.
+func isAbsent(f *form.Form, e *form.Element, value any) bool {
+
+	// RULE: A stored empty string is a choice, and only a missing value takes the default.
+	// rosetta reports a missing value as nil with an error, so the error adds nothing here.
+	result, _ := f.Schema.Get(value, e.Path)
+	return result == nil
+}
+
+// declaredDefault returns the default that a schema element declares, formatted for HTML,
+// or an empty string when it declares none.
+func declaredDefault(schemaElement schema.Element) string {
+
+	// RULE: Only a declared default counts. DefaultValue reports 0 or false for a number
+	// or boolean with none, which would select an option that nobody chose.
+	switch typed := schemaElement.(type) {
+
+	case schema.String:
+		return typed.Default
+
+	case schema.Integer:
+		if typed.Default.IsPresent() {
+			return form.FormatValue(typed.DefaultValue())
+		}
+
+	case schema.Number:
+		if typed.Default.IsPresent() {
+			return form.FormatValue(typed.DefaultValue())
+		}
+
+	case schema.Boolean:
+		if typed.Default.IsPresent() {
+			return form.FormatValue(typed.DefaultValue())
+		}
+	}
+
+	return ""
+}
+
 // requiredIfCondition returns the "required-if" condition for this field, from its
 // String schema when it has one, and from the form element's options otherwise.
 func requiredIfCondition(element *form.Element, schemaElement schema.Element, value any) string {

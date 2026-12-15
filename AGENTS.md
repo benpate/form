@@ -43,6 +43,11 @@ This package renders HTML forms from a rosetta data schema plus a tree of `Eleme
 - **`Form.Validate()` catches definition mistakes; `UnmarshalJSON` calls it automatically.** It checks every `Path` and every field named in a `show-if` expression against the schema. Forms built in Go code or via `Parse` are NOT auto-validated — call it yourself when loading a definition from storage.
 - **`benpate/table` renders its cells through this package.** Table columns are `form.Element`s drawn per-row, so registry, escaping, and schema rules above all apply there too; see that repo's AGENTS.md.
 
-## An absent value and a stored FALSE are not the same thing, and a toggle collapses them
+## An absent value and a stored FALSE are not the same thing
 
 `widget/toggle.go` resolves an unset path through `toggleValue`, which falls back to the schema's `DefaultValue()` rather than rendering OFF. Both `View` and `Edit` go through it. This matters because a toggle always posts either `"true"` or `"false"`: without the fallback, a form whose object has never been saved displays OFF for a setting that defaults ON, and then posts that phantom FALSE on the first save — silently turning off something nobody touched. Any new widget with a fixed set of posted values owes its absent case the same treatment.
+
+`select`, `select-icons`, and `select-group` get it through `valueOrDefault`, and `valuesOrDefault` for `select`, which reads a list, in [widget/utils.go](widget/utils.go). Before them, a select drew no option as selected, the browser showed the first, and the first save wrote it: Qwerty's Colors setting showed Slate while its pages used the default, Stone, once Slate moved to the top of its list (2026-12-14). They differ from the toggle in two ways, both pinned in [widget/select_default_test.go](widget/select_default_test.go):
+
+- **Only a missing value takes the default.** `isAbsent` asks the schema for the value, which is nil only when the key is missing. A stored `""` is a choice, such as Emissary's navigation-list widget hiding its Grandparents tier, and stays blank; the toggle cannot tell the two apart.
+- **Only a declared default counts.** `declaredDefault` reads `Default` from a String, and from an Integer, Number, or Boolean only when it is present, because `DefaultValue()` reports `0` or `false` for those when none is declared, and that would select an option nobody chose.
