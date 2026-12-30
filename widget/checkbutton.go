@@ -6,7 +6,7 @@ import (
 	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
-	"github.com/benpate/rosetta/compare"
+	"github.com/benpate/rosetta/slice"
 )
 
 // CheckButton renders a fancy checkbox widget that looks like a button
@@ -20,13 +20,20 @@ func (widget CheckButton) View(_ *form.Form, _ *form.Element, _ form.LookupProvi
 // Edit generates the editable HTML for this check-button.
 func (widget CheckButton) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
 
-	// Collect values to use in the Widget
-	selectedValues, err := f.Schema.Get(value, e.Path)
+	const location = "widget.CheckButton.Edit"
 
-	if err != nil {
-		derp.Report(derp.Wrap(err, "form.checkbutton.Edit", "Error getting value for CheckButton", e.Path, value))
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
 	}
 
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
+	// Collect values to use in the Widget
+	valueSlice := e.GetSliceOfString(value, &f.Schema)
 	elementValue := e.Options.GetString("value", value)
 	id := "checkbutton-" + strings.ReplaceAll(e.Path, ".", "-") + "-" + elementValue
 
@@ -51,7 +58,7 @@ func (widget CheckButton) Edit(f *form.Form, e *form.Element, _ form.LookupProvi
 		Aria("description", e.Description).
 		TabIndex("0")
 
-	if compare.Contains(selectedValues, elementValue) {
+	if slice.Contains(valueSlice, elementValue) {
 		checkbox.Attr("checked", "true")
 	}
 
