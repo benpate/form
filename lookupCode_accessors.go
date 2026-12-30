@@ -19,6 +19,11 @@ func LookupCodeSchema() schema.Element {
 // GetPointer returns pointers to the named property of this LookupCode
 func (lookupCode *LookupCode) GetPointer(name string) (any, bool) {
 
+	// RULE: A nil LookupCode has no properties
+	if lookupCode == nil {
+		return nil, false
+	}
+
 	switch name {
 
 	case "value":
@@ -74,6 +79,11 @@ func (lookupCode LookupCode) GetStringOK(name string) (string, bool) {
 
 // SetString sets a string value in this LookupCode
 func (lookupCode *LookupCode) SetString(name string, value string) bool {
+
+	// RULE: A nil LookupCode has no properties
+	if lookupCode == nil {
+		return false
+	}
 
 	switch name {
 

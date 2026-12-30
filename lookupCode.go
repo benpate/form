@@ -94,6 +94,11 @@ func (lookupCode LookupCode) ID() string {
 // The boolean value is TRUE if this comes from a WritableLookupGroup
 func GetLookupCodes(element *Element, schemaElement schema.Element, lookupProvider LookupProvider) ([]LookupCode, bool) {
 
+	// RULE: A nil Element has no options, which leaves only the values enumerated in the schema
+	if element == nil {
+		element = &Element{}
+	}
+
 	// If we have a valid LookupProvider, then try to use it to generate lookup codes first
 	if lookupProvider != nil {
 		if provider, ok := element.Options.GetStringOK("provider", nil); ok {

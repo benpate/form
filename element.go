@@ -34,6 +34,13 @@ func NewElement() Element {
 // Edit returns an HTML form that can edit this element.
 func (element *Element) Edit(form *Form, lookupProvider LookupProvider, value any, b *html.Builder) error {
 
+	const location = "form.Element.Edit"
+
+	// RULE: A nil Element has nothing to draw
+	if element == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// If this value is read only, then `View` its contents.
 	if element.ReadOnly {
 		return element.View(form, lookupProvider, value, b)
@@ -50,6 +57,13 @@ func (element *Element) Edit(form *Form, lookupProvider LookupProvider, value an
 
 // View returns static HTML that displays the value of this element.
 func (element *Element) View(form *Form, lookupProvider LookupProvider, value any, b *html.Builder) error {
+
+	const location = "form.Element.View"
+
+	// RULE: A nil Element has nothing to draw
+	if element == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	widget, err := element.Widget()
 
@@ -74,10 +88,18 @@ func (element *Element) Encoding() string {
 // Widget retrieves the specific widget object for this Element
 func (element *Element) Widget() (Widget, error) {
 
-	widget, ok := registry[element.Type]
+	const location = "form.Element.Widget"
 
-	if !ok {
-		return nil, derp.Internal("form.Widget", "Unrecognized form widget", element)
+	// RULE: A nil Element has no type to look up
+	if element == nil {
+		return nil, derp.Internal(location, "Element must not be nil")
+	}
+
+	widget := registry[element.Type]
+
+	// RULE: A widget that is missing from the registry, or was registered as nil, cannot draw
+	if widget == nil {
+		return nil, derp.Internal(location, "Unrecognized form widget", element)
 	}
 
 	return widget, nil
@@ -90,6 +112,11 @@ func (element Element) IsEmpty() bool {
 
 // GetSchema finds and returns the schema.Element associated with this Element path
 func (element *Element) GetSchema(s *schema.Schema) schema.Element {
+
+	// RULE: A nil Element has no path to look up
+	if element == nil {
+		return nil
+	}
 
 	// If there is a schema, use it to get the value
 	if s != nil {
@@ -203,6 +230,11 @@ func (element *Element) GetSliceOfString(value any, s *schema.Schema) []string {
 // then it is used to resolve the value.  If the schema is not present, then the value is returned using path lookup instead.
 func (element *Element) getValue(value any, s *schema.Schema) any {
 
+	// RULE: A nil Element has no path to look up
+	if element == nil {
+		return nil
+	}
+
 	// If there is a schema, use it to get the value
 	if s != nil {
 		result, _ := s.Get(value, element.Path)
@@ -216,6 +248,11 @@ func (element *Element) getValue(value any, s *schema.Schema) any {
 func (element *Element) AllElements() []*Element {
 
 	var result []*Element
+
+	// RULE: A nil Element has no paths
+	if element == nil {
+		return result
+	}
 
 	if element.ReadOnly {
 		return result
@@ -245,6 +282,11 @@ func (element *Element) AllElements() []*Element {
 func (element *Element) UnmarshalMap(data map[string]any) error {
 
 	const location = "form.Element.UnmarshalMap"
+
+	// RULE: A nil Element has nowhere to put the result
+	if element == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	element.ID = convert.String(data["id"])
 	element.Type = convert.String(data["type"])

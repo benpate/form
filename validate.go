@@ -12,6 +12,11 @@ func (form *Form) Validate() error {
 
 	const location = "form.Form.Validate"
 
+	// RULE: A nil Form has no definition to validate
+	if form == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
 	// Call this once, when a form is loaded or saved, to catch definition mistakes
 	// (such as a misspelled "show-if" field) before an end-user submits data.
 	if err := form.Element.validateSchema(&form.Schema); err != nil {

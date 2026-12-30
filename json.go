@@ -12,6 +12,11 @@ func (form *Form) UnmarshalJSON(data []byte) error {
 
 	const location = "form.Form.UnmarshalJSON"
 
+	// RULE: A nil Form has nowhere to put the result
+	if form == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
 	// formAlias drops Form's UnmarshalJSON method to avoid infinite recursion.
 	type formAlias Form
 

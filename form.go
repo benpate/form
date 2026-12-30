@@ -60,11 +60,27 @@ func (form *Form) Viewer(value any, lookupProvider LookupProvider) (string, erro
 
 // BuildEditor generates an editable view of this form
 func (form *Form) BuildEditor(value any, lookupProvider LookupProvider, builder *html.Builder) error {
+
+	const location = "form.Form.BuildEditor"
+
+	// RULE: A nil Form has nothing to draw
+	if form == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
 	return form.Element.Edit(form, lookupProvider, value, builder)
 }
 
 // BuildViewer generates a read-only view of this form
 func (form *Form) BuildViewer(value any, lookupProvider LookupProvider, builder *html.Builder) error {
+
+	const location = "form.Form.BuildViewer"
+
+	// RULE: A nil Form has nothing to draw
+	if form == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
 	return form.Element.View(form, lookupProvider, value, builder)
 }
 
@@ -77,6 +93,11 @@ func (form *Form) BuildViewer(value any, lookupProvider LookupProvider, builder 
 func (form *Form) SetURLValues(object any, values url.Values, lookupProvider LookupProvider) error {
 
 	const location = "form.Form.SetURLValues"
+
+	// RULE: A nil Form has no fields to set
+	if form == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
 
 	// First, write the elements that no "show-if" governs, on themselves or a container above them.
 	// This guarantees that values will be available when we start calculating what's visible (below)
@@ -313,11 +334,22 @@ func isBlankNumber(element schema.Element, value string) bool {
 // Encoding returns the "enctype" attribute for the form.
 // Default is ""
 func (form *Form) Encoding() string {
+
+	// RULE: A nil Form has no widgets to ask
+	if form == nil {
+		return ""
+	}
+
 	return form.Element.Encoding()
 }
 
 // OptionString returns the string value of a Form option.
 func (form *Form) OptionString(name string) string {
+
+	// RULE: A nil Form has no options
+	if form == nil {
+		return ""
+	}
 
 	for _, option := range form.Options {
 		if strings.HasPrefix(option, name+":") {
@@ -329,6 +361,11 @@ func (form *Form) OptionString(name string) string {
 
 // OptionInt returns the integer value of a Form option.
 func (form *Form) OptionInt(name string) int {
+
+	// RULE: A nil Form has no options
+	if form == nil {
+		return 0
+	}
 
 	for _, option := range form.Options {
 		if strings.HasPrefix(option, name+":") {
@@ -343,6 +380,11 @@ func (form *Form) OptionInt(name string) int {
 
 // OptionBool returns the boolean value of a Form option.
 func (form *Form) OptionBool(name string) bool {
+
+	// RULE: A nil Form has no options
+	if form == nil {
+		return false
+	}
 
 	for _, option := range form.Options {
 		if strings.HasPrefix(option, name+":") {

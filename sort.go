@@ -1,5 +1,7 @@
 package form
 
+import "reflect"
+
 // SortLookupCodeByLabel is a sort function that works with the sort.Slice
 // function.
 func SortLookupCodeByLabel(a LookupCode, b LookupCode) int {
@@ -44,8 +46,21 @@ type LookupCodeMaker interface {
 	LookupCode() LookupCode
 }
 
-// AsLookupCode is a helper function that converts any object that implements
-// the LookupCodeMaker interface into a form.LookupCode
+// AsLookupCode converts any object that implements the LookupCodeMaker interface
+// into a LookupCode. A nil object returns an empty LookupCode.
 func AsLookupCode[T LookupCodeMaker](maker T) LookupCode {
+
+	value := reflect.ValueOf(maker)
+
+	// RULE: A nil interface has no method to call
+	if !value.IsValid() {
+		return LookupCode{}
+	}
+
+	// RULE: A method called on a nil pointer panics when it reads a field
+	if (value.Kind() == reflect.Pointer) && value.IsNil() {
+		return LookupCode{}
+	}
+
 	return maker.LookupCode()
 }
