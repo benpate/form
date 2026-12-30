@@ -65,3 +65,45 @@ func TestGroupie_Header_MixedTypes(t *testing.T) {
 	require.True(t, g.Header("1")) // different type, different value
 	require.True(t, g.Header(2))
 }
+
+// TestGroupie_Header_Uncomparable confirms that slices and maps are compared by their contents, not with ==
+func TestGroupie_Header_Uncomparable(t *testing.T) {
+
+	g := New()
+
+	require.True(t, g.Header([]string{"a"}))
+	require.False(t, g.Header([]string{"a"}))
+	require.True(t, g.Header([]string{"b"}))
+
+	require.True(t, g.Header(map[string]any{"a": 1}))
+	require.False(t, g.Header(map[string]any{"a": 1}))
+	require.True(t, g.Header(map[string]any{"a": 2}))
+
+	// A comparable type can still hold a value that is not
+	type wrapper struct{ value any }
+
+	require.True(t, g.Header(wrapper{value: []int{1}}))
+	require.False(t, g.Header(wrapper{value: []int{1}}))
+	require.True(t, g.Header(wrapper{value: 1}))
+	require.True(t, g.Header(wrapper{value: []int{1}}))
+}
+
+// TestGroupie_Header_Pointers confirms that pointers are compared by identity, as == does
+func TestGroupie_Header_Pointers(t *testing.T) {
+
+	first, second := "a", "a"
+	g := New()
+
+	require.True(t, g.Header(&first))
+	require.False(t, g.Header(&first))
+	require.True(t, g.Header(&second))
+}
+
+// TestGroupie_NilReceiver confirms that a nil Groupie, which remembers nothing, starts a new group every time
+func TestGroupie_NilReceiver(t *testing.T) {
+
+	var g *Groupie
+
+	require.True(t, g.Header("a"))
+	require.True(t, g.Header("a"))
+}
