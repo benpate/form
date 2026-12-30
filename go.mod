@@ -6,7 +6,7 @@ require (
 	github.com/benpate/derp v0.51.0
 	github.com/benpate/exp v0.12.0
 	github.com/benpate/html v0.20.0
-	github.com/benpate/rosetta v0.58.0
+	github.com/benpate/rosetta v0.59.0
 	github.com/stretchr/testify v1.12.1
 )
 
