@@ -3,6 +3,7 @@ package widget
 import (
 	"strconv"
 
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/form/groupie"
 	"github.com/benpate/html"
@@ -13,6 +14,18 @@ type SelectIcons struct{}
 
 // View generates the read-only HTML for this widget, showing the selected icon and its Label.
 func (widget SelectIcons) View(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.SelectIcons.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
@@ -37,6 +50,18 @@ func (widget SelectIcons) View(f *form.Form, e *form.Element, provider form.Look
 
 // Edit generates the editable HTML for this widget: a trigger button plus a popover of radio tiles.
 func (widget SelectIcons) Edit(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.SelectIcons.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)

@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 )
@@ -11,6 +12,18 @@ type Radio struct{}
 // View is a part of the Widget interface.
 // It builds the HTML for viewing this element.
 func (widget Radio) View(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Radio.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
@@ -27,6 +40,18 @@ func (widget Radio) View(f *form.Form, e *form.Element, provider form.LookupProv
 // Edit is a part of the Widget interface.
 // It builds the HTML for editing this element.
 func (widget Radio) Edit(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Radio.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// Calculate the element's ID
 	id := e.ID

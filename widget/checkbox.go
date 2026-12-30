@@ -3,6 +3,7 @@ package widget
 import (
 	"strings"
 
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 	"github.com/benpate/rosetta/schema"
@@ -15,6 +16,18 @@ type Checkbox struct{}
 // View is a part of the Widget interface.
 // It builds the HTML for viewing this element.
 func (widget Checkbox) View(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Checkbox.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the schema and value to use
 	schemaElement := e.GetSchema(&f.Schema)
@@ -31,6 +44,18 @@ func (widget Checkbox) View(f *form.Form, e *form.Element, provider form.LookupP
 // Edit is a part of the Widget interface.
 // It builds the HTML for editing this element.
 func (widget Checkbox) Edit(form *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Checkbox.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if form == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&form.Schema)

@@ -19,6 +19,18 @@ type SelectGroup struct{}
 // View generates the read-only HTML for this select-group, showing the selected group.
 func (widget SelectGroup) View(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
 
+	const location = "widget.SelectGroup.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
 	valueString := valueOrDefault(f, e, value)
@@ -35,6 +47,16 @@ func (widget SelectGroup) View(f *form.Form, e *form.Element, provider form.Look
 func (widget SelectGroup) Edit(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
 
 	const location = "form.widgets.SelectGroup.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)

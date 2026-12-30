@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 )
@@ -11,6 +12,18 @@ type RadioColors struct{}
 // View is a part of the Widget interface.
 // It builds the HTML for viewing this element.
 func (widget RadioColors) View(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.RadioColors.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
@@ -27,6 +40,18 @@ func (widget RadioColors) View(f *form.Form, e *form.Element, provider form.Look
 // Edit is a part of the Widget interface.
 // It builds the HTML for editing this element.
 func (widget RadioColors) Edit(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.RadioColors.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// Calculate the element's ID
 	id := e.ID
@@ -48,7 +73,7 @@ func (widget RadioColors) Edit(f *form.Form, e *form.Element, provider form.Look
 		radioID := id + "." + lookupCode.Value
 
 		label := b.Label(radioID).
-			ID(id+".label").
+			ID(radioID+".label").
 			Class("flex-column", "flex-align-center")
 
 		b.Div().Style("height: 36px", "width:32px", "border-radius:12px", "margin-bottom:8px", "background-color:"+lookupCode.Value).Close()

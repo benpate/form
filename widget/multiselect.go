@@ -3,6 +3,7 @@ package widget
 import (
 	"strings"
 
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/form/groupie"
 	"github.com/benpate/html"
@@ -17,6 +18,18 @@ type Multiselect struct{}
 
 // View generates the read-only HTML for this multiselect, listing the selected labels.
 func (widget Multiselect) View(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Multiselect.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	schemaElement := e.GetSchema(&f.Schema)
 	valueSlice := e.GetSliceOfString(value, &f.Schema)
@@ -55,6 +68,18 @@ func (widget Multiselect) View(f *form.Form, e *form.Element, provider form.Look
 
 // Edit generates the editable HTML for this multiselect.
 func (widget Multiselect) Edit(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Multiselect.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	if e.ReadOnly {
 		return Multiselect{}.View(f, e, provider, value, b)
