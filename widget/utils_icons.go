@@ -7,26 +7,30 @@ import (
 	"github.com/benpate/html"
 )
 
-// loadingIcon draws an inline SVG spinner.
+// loadingIcon draws an inline SVG spinner, animated by the host theme's .spinner class.
 func loadingIcon(b *html.Builder) {
 	b.Container("svg").
-		Class("spin").
+		Class("spinner").
 		Style("height:1.5em", "width:1.5em").
 		Attr("xmlns", "http://www.w3.org/2000/svg").
-		Attr("fill", "currentColor").
-		Attr("viewBox", "0 0 16 16")
-
-	b.Container("path").
-		Attr("fill-rule", "evenodd").
-		Attr("d", "M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z").
-		Close()
-
-	b.Container("path").
-		Attr("d", "M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466").
-		Close()
-
-	b.Close()
+		Attr("viewBox", "0 0 24 24").
+		Attr("fill", "none").
+		Attr("stroke", "currentColor").
+		Attr("stroke-width", "2.25").
+		Attr("stroke-linecap", "round").
+		Attr("aria-hidden", "true").
+		InnerHTML(loadingIconLines)
 }
+
+// loadingIconLines holds the spinner's eight lines, clockwise from the solid one at the top.
+const loadingIconLines = `<path d="M12 2.5v4"/>` +
+	`<path d="M12 2.5v4" opacity="0.15" transform="rotate(45 12 12)"/>` +
+	`<path d="M12 2.5v4" opacity="0.27" transform="rotate(90 12 12)"/>` +
+	`<path d="M12 2.5v4" opacity="0.38" transform="rotate(135 12 12)"/>` +
+	`<path d="M12 2.5v4" opacity="0.5" transform="rotate(180 12 12)"/>` +
+	`<path d="M12 2.5v4" opacity="0.62" transform="rotate(225 12 12)"/>` +
+	`<path d="M12 2.5v4" opacity="0.73" transform="rotate(270 12 12)"/>` +
+	`<path d="M12 2.5v4" opacity="0.85" transform="rotate(315 12 12)"/>`
 
 // locateIcon draws an inline SVG crosshair, used by the Place widget.
 func locateIcon(b *html.Builder) {
