@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 )
@@ -15,6 +16,18 @@ func (widget Hidden) View(_ *form.Form, _ *form.Element, _ form.LookupProvider, 
 
 // Edit generates the HTML for editing a hidden input field.
 func (widget Hidden) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Hidden.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	var elementValue string

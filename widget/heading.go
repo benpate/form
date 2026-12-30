@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 )
@@ -10,6 +11,14 @@ type Heading struct{}
 
 // View generates the read-only HTML for this heading.
 func (widget Heading) View(_ *form.Form, e *form.Element, _ form.LookupProvider, _ any, b *html.Builder) error {
+
+	const location = "widget.Heading.View"
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	b.H2().InnerText(e.Label).Close()
 	b.Div().InnerHTML(e.Description).Close()
 	return nil
@@ -17,6 +26,14 @@ func (widget Heading) View(_ *form.Form, e *form.Element, _ form.LookupProvider,
 
 // Edit generates the HTML for this heading, which is identical to its read-only view.
 func (widget Heading) Edit(_ *form.Form, e *form.Element, _ form.LookupProvider, _ any, b *html.Builder) error {
+
+	const location = "widget.Heading.Edit"
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	b.H2().InnerText(e.Label).Close()
 	b.Div().InnerHTML(e.Description).Close()
 	return nil

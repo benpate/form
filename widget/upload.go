@@ -15,6 +15,18 @@ type Upload struct{}
 // View generates the read-only HTML for this uploaded file's value.
 func (widget Upload) View(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
 
+	const location = "widget.Upload.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// find the path and schema to use
 	valueString := e.GetString(value, &f.Schema)
 
@@ -30,6 +42,16 @@ func (widget Upload) View(f *form.Form, e *form.Element, _ form.LookupProvider, 
 func (widget Upload) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
 
 	const location = "widget.Upload.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	elementID := e.ID
 

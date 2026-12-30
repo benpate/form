@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 )
@@ -10,12 +11,36 @@ type WYSIWYG struct{}
 
 // View generates the read-only HTML for this rich-text value, emitting it as raw HTML.
 func (widget WYSIWYG) View(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.WYSIWYG.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// find the path and schema to use
 	valueString := e.GetString(value, &f.Schema)
 
-	// The stored value IS markup -- that is what a rich-text editor produces -- so it
-	// is written verbatim. Sanitize it before it reaches this widget, not here.
-	// strings.Builder.Write never fails, so the returned error is discarded.
+	// RULE: WriteString panics without a Builder. Everywhere else, a nil Builder draws nothing.
+	if b == nil {
+		return nil
+	}
+
+	// RULE: WriteString also panics until the Builder has a buffer, and Grow makes one only for a real size
+	if valueString == "" {
+		return nil
+	}
+
+	b.Grow(len(valueString))
+
+	// The stored value IS markup, so it is written verbatim. Sanitize it before it reaches this widget.
+	// WriteString never fails, so the returned error is discarded.
 	// TODO: LOW: apply schema formats?
 	_, _ = b.WriteString(valueString)
 
@@ -25,6 +50,18 @@ func (widget WYSIWYG) View(f *form.Form, e *form.Element, _ form.LookupProvider,
 
 // Edit generates the editable HTML for this rich-text editor.
 func (widget WYSIWYG) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.WYSIWYG.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	valueString := e.GetString(value, &f.Schema)

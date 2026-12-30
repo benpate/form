@@ -23,6 +23,11 @@ func (widget HTMLRemote) Edit(_ *form.Form, e *form.Element, _ form.LookupProvid
 
 	const location = "widget.HTMLRemote.Edit"
 
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// Render the Remote URL, which may be an option template
 	remoteURL, err := e.Options.Evaluate("url", value)
 

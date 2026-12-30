@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 )
@@ -10,6 +11,14 @@ type Label struct{}
 
 // View generates the read-only HTML for this label.
 func (widget Label) View(_ *form.Form, e *form.Element, _ form.LookupProvider, _ any, b *html.Builder) error {
+
+	const location = "widget.Label.View"
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	if e.Label != "" {
 		b.Div().InnerText(e.Label).Close()
 	}
@@ -23,6 +32,14 @@ func (widget Label) View(_ *form.Form, e *form.Element, _ form.LookupProvider, _
 
 // Edit generates the HTML for this label, which is identical to its read-only view.
 func (widget Label) Edit(_ *form.Form, e *form.Element, _ form.LookupProvider, _ any, b *html.Builder) error {
+
+	const location = "widget.Label.Edit"
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	if e.Label != "" {
 		b.Div().InnerText(e.Label).Close()
 	}
