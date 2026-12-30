@@ -56,3 +56,20 @@ func TestFormatValues(t *testing.T) {
 	require.Equal(t, []string{"0.125"}, formatValues(0.125))
 	require.Equal(t, []string{}, formatValues(nil))
 }
+
+// TestFormatValue_Precision confirms that every kind of float keeps all of its digits
+func TestFormatValue_Precision(t *testing.T) {
+	require.Equal(t, "1.23456", FormatValue(1.23456))
+	require.Equal(t, "1.23456", FormatValue(float32(1.23456)))
+}
+
+// halfway is a named type that converts itself to a float
+type halfway struct{}
+
+// Float returns a value that two decimals would round
+func (halfway) Float() float64 { return 0.12345 }
+
+// TestFormatValue_Floater confirms that a type with a Float method keeps all of its digits, too
+func TestFormatValue_Floater(t *testing.T) {
+	require.Equal(t, "0.12345", FormatValue(halfway{}))
+}

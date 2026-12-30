@@ -112,13 +112,14 @@ func TestTextTagsWithID(t *testing.T) {
 	f := form.New(
 		getTestSchema(),
 		form.Element{
+			ID:   "my-tags",
 			Type: "text",
 			Path: "tags",
 		},
 	)
 
 	result, err := f.Editor(nil, testLookupProvider{})
-	expected := `<input name="tags" id="tags.text" tabIndex="0" list="datalist-tags" type="text" value=""><datalist id="datalist-tags"><option value="pretty"><option value="please"><option value="my"><option value="dear"><option value="aunt"><option value="sally"></datalist>`
+	expected := `<input name="tags" id="my-tags" tabIndex="0" list="datalist-tags" type="text" value=""><datalist id="datalist-tags"><option value="pretty"><option value="please"><option value="my"><option value="dear"><option value="aunt"><option value="sally"></datalist>`
 
 	require.Nil(t, err)
 	require.Equal(t, expected, result)
