@@ -12,45 +12,51 @@ func Parse(data any) (Element, error) {
 
 	const location = "form.Parse"
 
-	result := Element{}
-
 	switch typedData := data.(type) {
 
 	case Element:
 		return typedData, nil
 
 	case UnmarshalMaper:
-		err := result.UnmarshalMap(typedData.UnmarshalMap())
-		return result, err
+
+		result := Element{}
+
+		if err := result.UnmarshalMap(typedData.UnmarshalMap()); err != nil {
+			return Element{}, derp.Wrap(err, location, "Invalid form data")
+		}
+
+		return result, nil
 
 	case map[string]any:
-		err := result.UnmarshalMap(typedData)
-		return result, err
+
+		result := Element{}
+
+		if err := result.UnmarshalMap(typedData); err != nil {
+			return Element{}, derp.Wrap(err, location, "Invalid form data")
+		}
+
+		return result, nil
 
 	case []byte:
+
+		result := Element{}
+
 		if err := json.Unmarshal(typedData, &result); err != nil {
-			return result, derp.Wrap(err, location, "Invalid JSON", string(typedData))
+			return Element{}, derp.Wrap(err, location, "Invalid JSON", string(typedData))
 		}
+
 		return result, nil
 
 	case string:
+
+		result := Element{}
+
 		if err := json.Unmarshal([]byte(typedData), &result); err != nil {
-			return result, derp.Wrap(err, location, "Invalid JSON", typedData)
+			return Element{}, derp.Wrap(err, location, "Invalid JSON", typedData)
 		}
+
 		return result, nil
 	}
 
-	return result, derp.Internal(location, "Cannot Parse Value: Unknown Datatype", data)
-}
-
-// MustParse guarantees that a value has been parsed into a Form, or else it panics the application.
-func MustParse(data any) Element {
-
-	result, err := Parse(data)
-
-	if err != nil {
-		panic(err)
-	}
-
-	return result
+	return Element{}, derp.Internal(location, "Cannot Parse Value: Unknown Datatype", data)
 }

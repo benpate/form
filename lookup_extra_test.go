@@ -169,14 +169,3 @@ func TestParse_Types(t *testing.T) {
 	_, err = Parse([]byte("not json"))
 	require.Error(t, err)
 }
-
-func TestMustParse(t *testing.T) {
-
-	result := MustParse(map[string]any{"type": "text", "path": "name"})
-	require.Equal(t, "text", result.Type)
-
-	// MustParse panics on an unparseable value
-	require.Panics(t, func() {
-		MustParse(42)
-	})
-}

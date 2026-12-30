@@ -2,7 +2,6 @@ package form
 
 import (
 	"encoding/json"
-	"strings"
 	"testing"
 )
 
@@ -23,6 +22,7 @@ var seedElementJSON = [][]byte{
 	[]byte(`{"type":"text","options":{"show-if":"a is b","enum":["x","y"]}}`),
 	[]byte(`{"children":[{"children":[{"children":[{"type":"text"}]}]}]}`),
 	[]byte(`{"type":123,"path":true,"readOnly":"not-a-bool"}`),
+	[]byte(`{"type":"text","path":true}`),
 	[]byte(`{"options":"not-a-map","children":"not-an-array"}`),
 	[]byte(`{"children":[null,42,"text",{"type":"text"}]}`),
 }
@@ -119,38 +119,5 @@ func FuzzElement_UnmarshalMap(f *testing.F) {
 		// UnmarshalMap must never panic, even on deeply nested or wrongly-typed children.
 		var element Element
 		_ = element.UnmarshalMap(decoded)
-	})
-}
-
-// FuzzMustParse confirms that MustParse only panics for inputs that Parse also
-// rejects, and never panics for inputs that Parse accepts.
-func FuzzMustParse(f *testing.F) {
-
-	for _, seed := range seedElementJSON {
-		f.Add(seed)
-	}
-
-	f.Fuzz(func(t *testing.T, data []byte) {
-
-		// If Parse accepts this input, MustParse must not panic on it.
-		if _, parseErr := Parse(data); parseErr == nil {
-			defer func() {
-				if r := recover(); r != nil {
-					t.Fatalf("MustParse panicked on input that Parse accepted: %v", r)
-				}
-			}()
-
-			_ = MustParse(data)
-			return
-		}
-
-		// If Parse fails, MustParse must panic. Recover so the fuzzer continues.
-		defer func() {
-			if r := recover(); r == nil {
-				t.Fatalf("MustParse did not panic on input that Parse rejected: %q", strings.TrimSpace(string(data)))
-			}
-		}()
-
-		_ = MustParse(data)
 	})
 }
