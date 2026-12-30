@@ -14,6 +14,16 @@ func drawLayout(f *form.Form, e *form.Element, provider form.LookupProvider, val
 
 	const location = "form.drawLayout"
 
+	// RULE: A layout cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: A layout cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	b.Div().Class("layout", "layout-"+alignment)
 
 	if len(e.Label) > 0 {
@@ -110,10 +120,15 @@ func drawLayout(f *form.Form, e *form.Element, provider form.LookupProvider, val
 	return nil
 }
 
-// collectEncoding returns the first non-empty encoding found in a slice of child elements
-func collectEncoding(children []form.Element) string {
+// collectEncoding returns the first non-empty encoding found in an element's children
+func collectEncoding(element *form.Element) string {
 
-	for _, child := range children {
+	// RULE: A nil Element has no children
+	if element == nil {
+		return ""
+	}
+
+	for _, child := range element.Children {
 
 		if widget, err := child.Widget(); err == nil {
 			if encoding := widget.Encoding(&child); encoding != "" {

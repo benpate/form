@@ -22,6 +22,18 @@ func (widget LayoutTabs) View(_ *form.Form, _ *form.Element, _ form.LookupProvid
 // Edit generates the editable HTML for this tab layout.
 func (widget LayoutTabs) Edit(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
 
+	const location = "widget.LayoutTabs.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	if e.ID == "" {
 		e.ID = "tabcontainer"
 	}
@@ -133,5 +145,5 @@ func (widget LayoutTabs) ShowDescriptions() string {
 // It returns the encoding type for this widget
 // For LayoutTabs widgets, it collects the encodings of all children
 func (widget LayoutTabs) Encoding(e *form.Element) string {
-	return collectEncoding(e.Children)
+	return collectEncoding(e)
 }

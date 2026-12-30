@@ -12,7 +12,19 @@ type Container struct{}
 
 // View generates the read-only HTML for this container and its children.
 func (Container) View(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
+
 	const location = "form.Container.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	var result error
 
 	classes := e.Options.GetSliceOfString("class", value)
@@ -58,6 +70,17 @@ func (Container) View(f *form.Form, e *form.Element, provider form.LookupProvide
 func (Container) Edit(f *form.Form, e *form.Element, provider form.LookupProvider, value any, b *html.Builder) error {
 
 	const location = "form.Container.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	var result error
 
 	classes := e.Options.GetSliceOfString("class", value)
@@ -121,5 +144,5 @@ func (widget Container) ShowDescriptions() string {
 // It returns the encoding type for this widget,
 // which is the combined encoding of all child elements.
 func (widget Container) Encoding(element *form.Element) string {
-	return collectEncoding(element.Children)
+	return collectEncoding(element)
 }

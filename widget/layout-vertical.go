@@ -40,5 +40,5 @@ func (widget LayoutVertical) ShowDescriptions() string {
 // It returns the encoding type for this widget,
 // which is the combined encoding of all child elements.
 func (widget LayoutVertical) Encoding(element *form.Element) string {
-	return collectEncoding(element.Children)
+	return collectEncoding(element)
 }
