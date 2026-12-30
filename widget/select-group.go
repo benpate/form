@@ -21,7 +21,7 @@ func (widget SelectGroup) View(f *form.Form, e *form.Element, provider form.Look
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
-	valueString := e.GetString(value, &f.Schema)
+	valueString := valueOrDefault(f, e, value)
 	lookupCodes, _ := form.GetLookupCodes(e, schemaElement, provider)
 
 	// Show the Group of the selected option
@@ -38,7 +38,7 @@ func (widget SelectGroup) Edit(f *form.Form, e *form.Element, provider form.Look
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
-	valueString := e.GetString(value, &f.Schema)
+	valueString := valueOrDefault(f, e, value)
 
 	if e, ok := schemaElement.(schema.Array); ok {
 		schemaElement = e.Items

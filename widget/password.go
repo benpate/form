@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 	"github.com/benpate/rosetta/convert"
@@ -18,8 +19,20 @@ func (widget Password) View(_ *form.Form, e *form.Element, _ form.LookupProvider
 // Edit generates the editable HTML for this password input field.
 func (widget Password) Edit(_ *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
 
+	const location = "widget.Password.Edit"
+
 	if e.ID == "" {
 		e.ID = e.Path + "." + e.Type
+	}
+
+	validator, err := validatorScript(e, value)
+
+	if err != nil {
+		return derp.Wrap(err, location, "Rendering validator")
+	}
+
+	if validator != "" {
+		b.Div().Class("badge-container").EndBracket()
 	}
 
 	// Start building a new tag
@@ -65,6 +78,10 @@ func (widget Password) Edit(_ *form.Form, e *form.Element, _ form.LookupProvider
 		if autocomplete == "off" {
 			tag.Attr("data-1p-ignore", "true")
 		}
+	}
+
+	if validator != "" {
+		tag.Script(validator)
 	}
 
 	b.CloseAll()

@@ -16,7 +16,7 @@ func (widget SelectIcons) View(f *form.Form, e *form.Element, provider form.Look
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
-	valueString := e.GetString(value, &f.Schema)
+	valueString := valueOrDefault(f, e, value)
 	lookupCodes, _ := form.GetLookupCodes(e, schemaElement, provider)
 	selected := selectedCode(lookupCodes, valueString)
 
@@ -40,7 +40,7 @@ func (widget SelectIcons) Edit(f *form.Form, e *form.Element, provider form.Look
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
-	valueString := e.GetString(value, &f.Schema)
+	valueString := valueOrDefault(f, e, value)
 	lookupCodes, _ := form.GetLookupCodes(e, schemaElement, provider)
 
 	elementID := getElementID(e)

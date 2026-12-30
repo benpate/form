@@ -17,7 +17,7 @@ func (widget Select) View(f *form.Form, e *form.Element, provider form.LookupPro
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
-	valueString := e.GetString(value, &f.Schema)
+	valueString := valueOrDefault(f, e, value)
 	lookupCodes, _ := form.GetLookupCodes(e, schemaElement, provider)
 
 	// Show the Label of the selected option
@@ -32,7 +32,7 @@ func (widget Select) Edit(f *form.Form, e *form.Element, provider form.LookupPro
 
 	// find the path and schema to use
 	schemaElement := e.GetSchema(&f.Schema)
-	valueSlice := e.GetSliceOfString(value, &f.Schema)
+	valueSlice := valuesOrDefault(f, e, value)
 
 	if e, ok := schemaElement.(schema.Array); ok {
 		schemaElement = e.Items

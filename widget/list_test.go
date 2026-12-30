@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/rosetta/mapof"
 	"github.com/benpate/rosetta/schema"
@@ -216,10 +217,11 @@ func TestList_SetURLValues_RefusedListKeepsTheOldValue(t *testing.T) {
 
 	f := listForm(nil)
 
-	// Four distinct values exceed the maximum of three, so the schema refuses the whole list.
-	// SetURLValues logs that at debug level and goes on, which is why the browser must stop it first.
+	// Four distinct values exceed the maximum of three, so the schema refuses the whole list, and says so
 	value := mapof.Any{"tags": sliceof.String{"old"}}
-	require.NoError(t, f.SetURLValues(&value, url.Values{"tags": {"a", "b", "c", "d"}}, nil))
+	err := f.SetURLValues(&value, url.Values{"tags": {"a", "b", "c", "d"}}, nil)
+	require.True(t, derp.IsValidation(err), "%v", err)
+	require.Contains(t, derp.RootMessage(err), "Maximum array length is 3")
 	require.Equal(t, []string{"old"}, f.Element.GetSliceOfString(value, &f.Schema))
 }
 
