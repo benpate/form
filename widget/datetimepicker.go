@@ -4,6 +4,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 	"github.com/benpate/rosetta/convert"
@@ -16,6 +17,19 @@ type DateTimePicker struct{}
 
 // View generates the read-only HTML for this date-time value.
 func (widget DateTimePicker) View(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.DateTimePicker.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// find the path and schema to use
 	valueString := e.GetString(value, &f.Schema)
 
@@ -26,6 +40,18 @@ func (widget DateTimePicker) View(f *form.Form, e *form.Element, _ form.LookupPr
 
 // Edit generates the editable HTML for this date-time input field.
 func (widget DateTimePicker) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.DateTimePicker.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	valueString := widget.getValue(e, &f.Schema, value)
 	elementID := first.String(e.ID, "datetimepicker-"+e.Path)

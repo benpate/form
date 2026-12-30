@@ -12,6 +12,14 @@ type Password struct{}
 
 // View generates the read-only HTML for this password field, masking the value.
 func (widget Password) View(_ *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Password.View"
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	b.Div().Class("layout-value", e.Options.GetString("class", value)).InnerText("********").Close()
 	return nil
 }
@@ -20,6 +28,11 @@ func (widget Password) View(_ *form.Form, e *form.Element, _ form.LookupProvider
 func (widget Password) Edit(_ *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
 
 	const location = "widget.Password.Edit"
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	if e.ID == "" {
 		e.ID = e.Path + "." + e.Type

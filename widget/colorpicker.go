@@ -1,6 +1,7 @@
 package widget
 
 import (
+	"github.com/benpate/derp"
 	"github.com/benpate/form"
 	"github.com/benpate/html"
 )
@@ -10,6 +11,19 @@ type Colorpicker struct{}
 
 // View generates the HTML for viewing a color picker value.
 func (widget Colorpicker) View(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Colorpicker.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// find the path and schema to use
 	valueString := e.GetString(value, &f.Schema)
 
@@ -20,6 +34,18 @@ func (widget Colorpicker) View(f *form.Form, e *form.Element, _ form.LookupProvi
 
 // Edit generates the HTML for editing a color picker input field.
 func (widget Colorpicker) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Colorpicker.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// find the path and schema to use
 	valueString := e.GetString(value, &f.Schema)

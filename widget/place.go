@@ -19,6 +19,18 @@ type Place struct{}
 // It builds the HTML for viewing this element.
 func (widget Place) View(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
 
+	const location = "widget.Place.View"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// find the path and schema to use
 	valueString := widget.getString(e, &f.Schema, "name", value)
 
@@ -30,6 +42,18 @@ func (widget Place) View(f *form.Form, e *form.Element, _ form.LookupProvider, v
 // Edit is a part of the Widget interface.
 // It builds the HTML for editing this element.
 func (widget Place) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, value any, b *html.Builder) error {
+
+	const location = "widget.Place.Edit"
+
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	e.ID = strings.ReplaceAll(e.ID, ".", "_")
 
@@ -169,6 +193,16 @@ func (widget Place) Edit(f *form.Form, e *form.Element, _ form.LookupProvider, v
 func (widget Place) SetURLValue(form *form.Form, element *form.Element, object any, values url.Values) error {
 
 	const location = "form.widget.Place.SetURLValue"
+
+	// RULE: This widget cannot save without a Form
+	if form == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot save without an Element
+	if element == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// Set Full Name
 	formattedPath := element.Path + ".formatted"

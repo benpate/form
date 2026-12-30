@@ -21,6 +21,16 @@ func (widget List) Edit(f *form.Form, e *form.Element, provider form.LookupProvi
 
 	const location = "widget.List.Edit"
 
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// RULE: A read-only list cannot be edited, so it draws its View instead
 	if e.ReadOnly {
 		return widget.View(f, e, provider, value, b)
@@ -107,6 +117,16 @@ func (widget List) View(f *form.Form, e *form.Element, _ form.LookupProvider, va
 
 	const location = "widget.List.View"
 
+	// RULE: This widget cannot draw without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot draw without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
+
 	// RULE: The path must hold an Array of Strings, as it must for Edit
 	if _, _, err := listSchema(f, e); err != nil {
 		return derp.Wrap(err, location, "Invalid schema for list", e.Path)
@@ -141,6 +161,16 @@ func (widget List) View(f *form.Form, e *form.Element, _ form.LookupProvider, va
 func (widget List) SetURLValue(f *form.Form, e *form.Element, object any, values url.Values) error {
 
 	const location = "widget.List.SetURLValue"
+
+	// RULE: This widget cannot save without a Form
+	if f == nil {
+		return derp.Internal(location, "Form must not be nil")
+	}
+
+	// RULE: This widget cannot save without an Element
+	if e == nil {
+		return derp.Internal(location, "Element must not be nil")
+	}
 
 	// RULE: Never write a path that is not an Array of Strings
 	if _, _, err := listSchema(f, e); err != nil {
