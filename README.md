@@ -259,6 +259,8 @@ Displays child elements as tabs inside a tab container.  Each child's `Label` is
 
 Tabs are defined using [W3C-ARIA roles for tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/):  `tablist`, `tab`, and `tabpanel`
 
+The first tab is open by default.  To open another one, pass the form option `selected-tab:N`, counting from zero.  A number that matches no tab opens the first one.
+
 ### Layout-Vertical
 Displays child elements in a vertical column, placing each child's `Label` in plain text above the widget, and its `Description` below the widget in small gray text.
 

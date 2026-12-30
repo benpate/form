@@ -56,6 +56,11 @@ func (widget LayoutTabs) Edit(f *form.Form, e *form.Element, provider form.Looku
 
 	selectedIndex := f.OptionInt("selected-tab")
 
+	// RULE: A tab that does not exist cannot be selected, so fall back to the first one
+	if (selectedIndex < 0) || (selectedIndex >= len(e.Children)) {
+		selectedIndex = 0
+	}
+
 	for index, child := range e.Children {
 
 		indexString := strconv.Itoa(index)
@@ -105,7 +110,7 @@ func (widget LayoutTabs) Edit(f *form.Form, e *form.Element, provider form.Looku
 			ID("panel-"+child.ID).
 			Aria("labelledby", "tab-"+child.ID)
 
-		if index > 0 {
+		if index != selectedIndex {
 			panel.Attr("hidden", "true")
 		}
 
